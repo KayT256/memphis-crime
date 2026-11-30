@@ -344,12 +344,12 @@ def comparison_map_3(plot_df, values):
 def comparison_map_4(plot_df, values):
     return _comparison_map(
         plot_df,
-        label_a='Daytime-Only (Vanishing After 6 PM)',
-        label_b='Nighttime-Only (Emerging After 6 PM)',
+        label_a='Daytime-Only',
+        label_b='Nighttime-Only',
         label_shared='Persistent Core (Day & Night)',
         colors={
-            'Daytime-Only (Vanishing After 6 PM)': '#ff7f0e',
-            'Nighttime-Only (Emerging After 6 PM)': '#9467bd',
+            'Daytime-Only': '#ff7f0e',
+            'Nighttime-Only': '#9467bd',
             'Persistent Core (Day & Night)': '#7f7f7f'
         },
         title='Map 4: Personal Crime Hotspot Boundary Shifts (Daytime vs. Nighttime)'

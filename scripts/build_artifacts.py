@@ -737,8 +737,8 @@ def run(file_path, rec):
     with rec.cell(200):
         rec.figure('comparison_map_4', hotspot_comparison_points(
             'Daytime Personal', 'Nighttime Personal',
-            label_a='Daytime-Only (Vanishing After 6 PM)',
-            label_b='Nighttime-Only (Emerging After 6 PM)',
+            label_a='Daytime-Only',
+            label_b='Nighttime-Only',
             label_shared='Persistent Core (Day & Night)',
         ))
 
