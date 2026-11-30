@@ -39,10 +39,23 @@ def _escape_tildes(source: str) -> str:
     )
 
 
-def render_cells(start: int, stop: int) -> None:
+def _render_figure(name: str, values: dict) -> None:
+    fig = FIGURES[name](load_table(name), values)
+    title = fig.layout.title.text
+    st.plotly_chart(
+        fig,
+        theme=None,
+        alt=title if isinstance(title, str) and title else name,
+        width="content" if fig.layout.width else "stretch",
+    )
+
+
+def render_cells(indices: list[int]) -> None:
     notebook = load_notebook()
     values = notebook["values"]
-    for cell in notebook["cells"][start:stop]:
+    cells = notebook["cells"]
+    for index in indices:
+        cell = cells[index]
         if cell["cell_type"] == "markdown":
             st.markdown(_escape_tildes(cell["source"]))
             continue
@@ -53,12 +66,13 @@ def render_cells(start: int, stop: int) -> None:
             elif kind == "table":
                 st.dataframe(load_table(output["name"]))
             elif kind == "figure":
-                name = output["name"]
-                fig = FIGURES[name](load_table(name), values)
-                title = fig.layout.title.text
-                st.plotly_chart(
-                    fig,
-                    theme=None,
-                    alt=title if isinstance(title, str) and title else name,
-                    width="content" if fig.layout.width else "stretch",
-                )
+                _render_figure(output["name"], values)
+
+
+def render_figures() -> None:
+    notebook = load_notebook()
+    values = notebook["values"]
+    for cell in notebook["cells"]:
+        for output in cell["outputs"]:
+            if output["type"] == "figure":
+                _render_figure(output["name"], values)

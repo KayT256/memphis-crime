@@ -1643,5 +1643,82 @@
  "values": {
   "best_k": 6,
   "k": 50
- }
+ },
+ "datasets": [
+  {
+   "cell": 4,
+   "kind": "raw",
+   "name": "dataset_raw",
+   "new_columns": [],
+   "label": "Load Dataset & Preview"
+  },
+  {
+   "cell": 22,
+   "kind": "temporal",
+   "name": "dataset_temporal",
+   "new_columns": [
+    "YearMonth"
+   ],
+   "label": "Monthly Aggregation"
+  },
+  {
+   "cell": 35,
+   "kind": "clean",
+   "name": "dataset_clean",
+   "new_columns": [
+    "offense_datetime_local",
+    "hour",
+    "day_of_week",
+    "month",
+    "is_daytime"
+   ],
+   "label": "Extract Temporal Features & Daytime Flag"
+  },
+  {
+   "cell": 42,
+   "kind": "features",
+   "name": "dataset_features",
+   "new_columns": [
+    "Monday",
+    "Saturday",
+    "Sunday",
+    "Thursday",
+    "Tuesday",
+    "Wednesday"
+   ],
+   "label": "Feature Matrix & Stratified 70/15/15 Split"
+  },
+  {
+   "cell": 122,
+   "kind": "spatial",
+   "name": "dataset_spatial",
+   "new_columns": [
+    "y_km",
+    "x_km"
+   ],
+   "label": "Project Coordinates into Local Memphis Kilometers"
+  },
+  {
+   "cell": 172,
+   "kind": "slices",
+   "name": "dataset_slices",
+   "new_columns": [
+    "Slice",
+    "dbscan_cluster",
+    "hdbscan_cluster"
+   ],
+   "label": "Fit & Benchmark Tuned DBSCAN (300m) vs. Adaptive HDBSCAN"
+  },
+  {
+   "cell": 178,
+   "kind": "grid",
+   "name": "dataset_grid",
+   "new_columns": [
+    "Time_of_Day",
+    "Crime_Type",
+    "Color_Group"
+   ],
+   "label": "Prepare Data for the 2\u00d72 Hotspot Grid"
+  }
+ ]
 }

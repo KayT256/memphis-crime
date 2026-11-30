@@ -24,6 +24,7 @@ class Recorder:
         self.cells = {}
         self.tables = {}
         self.values = {}
+        self.datasets = []
         self._index = None
         self._buffer = io.StringIO()
 
@@ -52,6 +53,10 @@ class Recorder:
         else:
             self.cells[self._index].append({"type": "text", "text": repr(obj)})
 
+    def dataset(self, cell, kind, name, data, new_columns):
+        self.tables[name] = to_categories(to_frame(data))
+        self.datasets.append({'cell': cell, 'kind': kind, 'name': name, 'new_columns': list(new_columns)})
+
     def figure(self, name, data):
         self._flush()
         self.tables[name] = to_frame(data)
@@ -64,6 +69,13 @@ def to_frame(obj):
     for column in frame.columns:
         if frame[column].dtype == object:
             frame[column] = frame[column].map(lambda value: value if value is None or isinstance(value, str) else str(value))
+    return frame
+
+
+def to_categories(frame):
+    for column in frame.columns:
+        if frame[column].dtype in (object, 'str') and frame[column].nunique() < len(frame) / 2:
+            frame[column] = frame[column].astype('category')
     return frame
 
 
@@ -91,6 +103,7 @@ def run(file_path, rec):
     with rec.cell(5):
         df = pd.read_csv(file_path, dtype={11: str})
         rec.display(df.head())
+    rec.dataset(4, 'raw', 'dataset_raw', df, [])
 
     with rec.cell(8):
         print(f"Rows: {df.shape[0]:,}")
@@ -120,6 +133,7 @@ def run(file_path, rec):
     with rec.cell(23):
         df_temporal['YearMonth'] = df_temporal['Offense Datetime'].dt.to_period('M').astype(str)
         rec.display(df_temporal.head())
+    rec.dataset(22, 'temporal', 'dataset_temporal', df_temporal[['Offense Datetime', 'YearMonth']], ['YearMonth'])
 
     with rec.cell(24):
         monthly_crimes = df_temporal['YearMonth'].value_counts().sort_index().reset_index()
@@ -151,6 +165,8 @@ def run(file_path, rec):
     with rec.cell(37):
         df_clean['is_daytime'] = df_clean['hour'].apply(lambda x: 1 if 6 <= x < 18 else 0)
         rec.display(df_clean['is_daytime'].head())
+    clean_columns = ['offense_datetime_local', 'hour', 'day_of_week', 'month', 'is_daytime']
+    rec.dataset(35, 'clean', 'dataset_clean', df_clean[clean_columns], clean_columns)
 
     with rec.cell(39):
         print(f"Rows: {df_clean.shape[0]:,}")
@@ -169,6 +185,7 @@ def run(file_path, rec):
     with rec.cell(46):
         X = pd.concat([X_numeric, X_categorical], axis=1)
         rec.display(X.head())
+    rec.dataset(42, 'features', 'dataset_features', X_categorical, X_categorical.columns)
 
     with rec.cell(47):
         y = df_clean['part_one_or_part_two']
@@ -375,6 +392,7 @@ def run(file_path, rec):
         df_spatial['x_km'] = (df_spatial['longitude'] - lon_mean) * 111.32 * np.cos(np.radians(lat_mean))
 
         rec.display(df_spatial[['latitude', 'longitude', 'x_km', 'y_km']].head())
+    rec.dataset(122, 'spatial', 'dataset_spatial', df_spatial[['nibrs_offense_group', 'y_km', 'x_km']], ['y_km', 'x_km'])
 
     with rec.cell(127):
         prop_crimes = df_spatial[df_spatial['nibrs_offense_group'] == 'CRIMES AGAINST PROPERTY']
@@ -566,6 +584,10 @@ def run(file_path, rec):
 
         comp_df = pd.DataFrame(comparison_rows)
         rec.display(comp_df)
+    slice_columns = ['Slice', 'dbscan_cluster', 'hdbscan_cluster']
+    rec.dataset(172, 'slices', 'dataset_slices', pd.concat(
+        [subset[['dbscan_cluster', 'hdbscan_cluster']].assign(Slice=name)[slice_columns] for name, subset in all_datasets.items()]
+    ), slice_columns)
 
     with rec.cell(176):
         rec.figure('density_benchmark', comp_df)
@@ -587,6 +609,7 @@ def run(file_path, rec):
         grid_df = pd.concat(grid_frames, ignore_index=True)
         print(f"Combined grid_df shape: {grid_df.shape}")
         rec.display(grid_df.head())
+    rec.dataset(178, 'grid', 'dataset_grid', grid_df, ['Time_of_Day', 'Crime_Type', 'Color_Group'])
 
     with rec.cell(181):
         rec.figure('hotspot_grid', grid_df)
@@ -744,8 +767,10 @@ def main():
 
     for cell in cells:
         cell['outputs'] = rec.cells.get(cell['index'], [])
+    for dataset in rec.datasets:
+        dataset['label'] = cells[dataset['cell']]['source'].lstrip('#').strip()
     (args.out / 'notebook.json').write_text(
-        json.dumps({'cells': cells, 'values': rec.values}, indent=1, default=json_default)
+        json.dumps({'cells': cells, 'values': rec.values, 'datasets': rec.datasets}, indent=1, default=json_default)
     )
 
 
