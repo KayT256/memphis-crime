@@ -1,0 +1,1647 @@
+{
+ "cells": [
+  {
+   "index": 0,
+   "cell_type": "markdown",
+   "source": "## Data Loading",
+   "outputs": []
+  },
+  {
+   "index": 1,
+   "cell_type": "markdown",
+   "source": "### Imports",
+   "outputs": []
+  },
+  {
+   "index": 2,
+   "cell_type": "markdown",
+   "source": "Import data wrangling (`pandas`, `numpy`), visualization (`plotly.express`, `matplotlib`, `seaborn`), and machine learning (`scikit-learn`, `xgboost`) libraries.",
+   "outputs": []
+  },
+  {
+   "index": 3,
+   "cell_type": "code",
+   "source": "",
+   "outputs": []
+  },
+  {
+   "index": 4,
+   "cell_type": "markdown",
+   "source": "### Load Dataset & Preview",
+   "outputs": []
+  },
+  {
+   "index": 5,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell5_0"
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "cell_type": "markdown",
+   "source": "## Exploratory Data Analysis (EDA)",
+   "outputs": []
+  },
+  {
+   "index": 7,
+   "cell_type": "markdown",
+   "source": "### Dataset Dimensions",
+   "outputs": []
+  },
+  {
+   "index": 8,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Rows: 624,193\nColumns: 23\n"
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "cell_type": "markdown",
+   "source": "### Data Types",
+   "outputs": []
+  },
+  {
+   "index": 10,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell10_0"
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "cell_type": "markdown",
+   "source": "- Timestamps (`str`): `Offense Datetime` and `Reported Datetime` are stored as strings and need datetime parsing before extracting time features (`hour`, `day_of_week`, `month`, `is_daytime`).\n- Spatial & Q1 target (`float64`): `Latitude`, `Longitude`, and `Part One or Part Two` are already numeric (`float64`).\n- Q2 slicing & profiling fields (`str`): `NIBRS Offense Group` (used to split Property vs. Personal crimes), `UCR Description`, `Street Name`, `Precinct`, and `ZIP Code` are all cleanly stored as strings (`str`).",
+   "outputs": []
+  },
+  {
+   "index": 12,
+   "cell_type": "markdown",
+   "source": "### Missing Values",
+   "outputs": []
+  },
+  {
+   "index": 13,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell13_0"
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "cell_type": "markdown",
+   "source": "The dataset has very few `NaN` values:\n- Core Q1 & Q2 modeling fields: `Latitude` (`0`), `Longitude` (`0`), `Offense Datetime` (`74`), `Part One or Part Two` (`1`), and `NIBRS Offense Group` (`1`).\n- Q2 profiling fields: `UCR Description` (`1`), `Street Name` (`10`), `ZIP Code` (`187`), and `Precinct` (`392`, `<0.07%`).",
+   "outputs": []
+  },
+  {
+   "index": 15,
+   "cell_type": "markdown",
+   "source": "### Top 10 Most Frequent Offenses",
+   "outputs": []
+  },
+  {
+   "index": 16,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell16_0"
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "top_crimes"
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "cell_type": "markdown",
+   "source": "- Top 2 dominate: `DEST/DAM/VAND OF PROPERTY` (`84,390`) and `SIMPLE ASSAULT` (`75,016`) are the highest-volume offenses by a clear margin.\n- Middle tier (`~44k\u201354k`): `SHOPLIFTING` (`54,456`), `MOTOR VEHICLE THEFT` (`53,134`), `THEFT FROM A MOTOR VEHICLE` (`49,706`), `INTIMIDATION` (`48,622`), and `AGGRAVATED ASSAULT` (`44,451`).\n- Lower top-10 tier (`~23k\u201334k`): `BURG/BREAK & ENTER` (`34,149`), `ALL OTHER LARCENY` (`24,612`), and `WEAPON LAW VIOL` (`23,280`).",
+   "outputs": []
+  },
+  {
+   "index": 19,
+   "cell_type": "markdown",
+   "source": "### Parse Offense Datetime & Check Date Range",
+   "outputs": []
+  },
+  {
+   "index": 20,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell20_0"
+    },
+    {
+     "type": "table",
+     "name": "cell20_1"
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "cell_type": "markdown",
+   "source": "Records span from Jan 1, 2020 (`07:00 UTC`) through May 25, 2026 (`09:32 UTC`) => May 2026 is an incomplete month and should be excluded from monthly trend plots.",
+   "outputs": []
+  },
+  {
+   "index": 22,
+   "cell_type": "markdown",
+   "source": "### Monthly Aggregation",
+   "outputs": []
+  },
+  {
+   "index": 23,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell23_0"
+    }
+   ]
+  },
+  {
+   "index": 24,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell24_0"
+    }
+   ]
+  },
+  {
+   "index": 25,
+   "cell_type": "markdown",
+   "source": "### Monthly Incident Trend Plot",
+   "outputs": []
+  },
+  {
+   "index": 26,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "monthly_crimes"
+    }
+   ]
+  },
+  {
+   "index": 27,
+   "cell_type": "markdown",
+   "source": "Filtered out partial May 2026 (`Month <= '2026-04'`) and plotted monthly volume from Jan 2020 to Apr 2026:\n- Monthly counts hover around 7k\u20138k in 2020 (with a sharp one-month dip to ~5.6k in early 2021), climb through 2022 to a peak near ~10.9k in mid-2023, and then trend downward through 2024\u20132025 to a low near ~4.9k in early 2026 before climbing up to ~6.2k in Apr 2026.\n- Every year shows recurring dips in winter (around Feb) and peaks during warmer mid-year months.",
+   "outputs": []
+  },
+  {
+   "index": 28,
+   "cell_type": "markdown",
+   "source": "## Preprocessing & Feature Engineering",
+   "outputs": []
+  },
+  {
+   "index": 29,
+   "cell_type": "markdown",
+   "source": "### Standardize Column Names",
+   "outputs": []
+  },
+  {
+   "index": 30,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell30_0"
+    }
+   ]
+  },
+  {
+   "index": 31,
+   "cell_type": "markdown",
+   "source": "### Drop Missing Core Fields",
+   "outputs": []
+  },
+  {
+   "index": 32,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell32_0"
+    }
+   ]
+  },
+  {
+   "index": 33,
+   "cell_type": "markdown",
+   "source": "### Convert UTC Back to Local Time",
+   "outputs": []
+  },
+  {
+   "index": 34,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell34_0"
+    }
+   ]
+  },
+  {
+   "index": 35,
+   "cell_type": "markdown",
+   "source": "### Extract Temporal Features & Daytime Flag",
+   "outputs": []
+  },
+  {
+   "index": 36,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell36_0"
+    }
+   ]
+  },
+  {
+   "index": 37,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell37_0"
+    }
+   ]
+  },
+  {
+   "index": 38,
+   "cell_type": "markdown",
+   "source": "### Verify Clean Row Count & Class Balance",
+   "outputs": []
+  },
+  {
+   "index": 39,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Rows: 624,118\n"
+    },
+    {
+     "type": "table",
+     "name": "cell39_1"
+    },
+    {
+     "type": "table",
+     "name": "cell39_2"
+    }
+   ]
+  },
+  {
+   "index": 40,
+   "cell_type": "markdown",
+   "source": "## Supervised Learning: Crime Severity Classification",
+   "outputs": []
+  },
+  {
+   "index": 41,
+   "cell_type": "markdown",
+   "source": "**Research Question 1:** Can we classify an incident as a \u201cPart One\u201d crime or a \u201cPart Two\u201d crime based on temporal and spatial features?",
+   "outputs": []
+  },
+  {
+   "index": 42,
+   "cell_type": "markdown",
+   "source": "### Feature Matrix & Stratified 70/15/15 Split",
+   "outputs": []
+  },
+  {
+   "index": 43,
+   "cell_type": "markdown",
+   "source": "Build the 11-feature matrix `X` (5 numeric features + 6 one-hot encoded `day_of_week` columns using `drop_first=True` to avoid multicollinearity), set `y = part_one_or_part_two`, and run a stratified 70% / 15% / 15% train/validation/test split.",
+   "outputs": []
+  },
+  {
+   "index": 44,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell44_0"
+    }
+   ]
+  },
+  {
+   "index": 45,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell45_0"
+    }
+   ]
+  },
+  {
+   "index": 46,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell46_0"
+    }
+   ]
+  },
+  {
+   "index": 47,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell47_0"
+    }
+   ]
+  },
+  {
+   "index": 48,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Training Set: 436,882 rows\nValidation Set: 93,618 rows\nTest Set: 93,618 rows\n"
+    }
+   ]
+  },
+  {
+   "index": 49,
+   "cell_type": "markdown",
+   "source": "### Baseline Decision Tree",
+   "outputs": []
+  },
+  {
+   "index": 50,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "DecisionTreeClassifier(max_depth=10, random_state=42)"
+    }
+   ]
+  },
+  {
+   "index": 51,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Decision Tree Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.60      0.53      0.56     47071\n         2.0       0.57      0.64      0.60     46547\n\n    accuracy                           0.58     93618\n   macro avg       0.58      0.58      0.58     93618\nweighted avg       0.58      0.58      0.58     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 52,
+   "cell_type": "markdown",
+   "source": "- Reaches 58% validation accuracy (~8 points above the `50.3%` majority-class baseline).\n- Higher recall on Part Two (`0.64`) than Part One (`0.53`).",
+   "outputs": []
+  },
+  {
+   "index": 53,
+   "cell_type": "markdown",
+   "source": "### Random Forest",
+   "outputs": []
+  },
+  {
+   "index": 54,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "RandomForestClassifier(max_depth=15, n_jobs=6, random_state=42)"
+    }
+   ]
+  },
+  {
+   "index": 55,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Random Forest Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.59      0.55      0.57     47071\n         2.0       0.58      0.62      0.60     46547\n\n    accuracy                           0.58     93618\n   macro avg       0.58      0.58      0.58     93618\nweighted avg       0.58      0.58      0.58     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 56,
+   "cell_type": "markdown",
+   "source": "Validation accuracy stays at 58% (Part One recall rises slightly from `0.53` to `0.55`; Part Two drops from `0.64` to `0.62`) => does not improve over a single tree.",
+   "outputs": []
+  },
+  {
+   "index": 57,
+   "cell_type": "markdown",
+   "source": "#### Random Forest Feature Importance",
+   "outputs": []
+  },
+  {
+   "index": 58,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Top 5 Most Important Features:\n     Feature  Importance\n1  longitude    0.371690\n0   latitude    0.330590\n2       hour    0.125739\n3      month    0.108614\n8   Thursday    0.009381\n"
+    }
+   ]
+  },
+  {
+   "index": 59,
+   "cell_type": "markdown",
+   "source": "- Location dominates: `longitude` (`37.2%`) and `latitude` (`33.1%`) together account for 70.2% of feature importance.\n- Time is secondary: `hour` (`12.6%`) and `month` (`10.9%`) contribute much less, while individual weekday dummies contribute `<1%` each (`Thursday` = `0.9%`).",
+   "outputs": []
+  },
+  {
+   "index": 60,
+   "cell_type": "markdown",
+   "source": "### Feature Scaling & K-Nearest Neighbors (KNN)",
+   "outputs": []
+  },
+  {
+   "index": 61,
+   "cell_type": "markdown",
+   "source": "Standardize features with `StandardScaler` (fit strictly on `X_train` to avoid data leakage) so distance-based KNN isn't dominated by larger numeric scales like `hour`, then evaluate `n_neighbors=50` on validation.",
+   "outputs": []
+  },
+  {
+   "index": 62,
+   "cell_type": "code",
+   "source": "",
+   "outputs": []
+  },
+  {
+   "index": 63,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "KNeighborsClassifier(n_jobs=6, n_neighbors=50)"
+    }
+   ]
+  },
+  {
+   "index": 64,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "K-Nearest Neighbors Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.52      0.58      0.55     47071\n         2.0       0.52      0.47      0.50     46547\n\n    accuracy                           0.52     93618\n   macro avg       0.52      0.52      0.52     93618\nweighted avg       0.52      0.52      0.52     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 65,
+   "cell_type": "markdown",
+   "source": "Validation accuracy drops to 52% (barely above random guessing), with Part Two recall falling to `0.47` => nearby points in this scaled 11-feature space do not cleanly separate Part One from Part Two.",
+   "outputs": []
+  },
+  {
+   "index": 66,
+   "cell_type": "markdown",
+   "source": "### Tune Random Forest",
+   "outputs": []
+  },
+  {
+   "index": 67,
+   "cell_type": "markdown",
+   "source": "Run 3-fold `RandomizedSearchCV` (`n_iter=10`, 30 fits) over `n_estimators`, `max_depth`, `min_samples_split`, and `min_samples_leaf` to see if tuning improves Random Forest.",
+   "outputs": []
+  },
+  {
+   "index": 68,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Fitting 3 folds for each of 10 candidates, totalling 30 fits\n"
+    },
+    {
+     "type": "text",
+     "text": "RandomizedSearchCV(cv=3,\n                   estimator=RandomForestClassifier(n_jobs=6, random_state=42),\n                   n_jobs=6,\n                   param_distributions={'max_depth': [10, 15, 20, None],\n                                        'min_samples_leaf': [1, 2, 4],\n                                        'min_samples_split': [2, 5, 10],\n                                        'n_estimators': [100, 200, 300]},\n                   random_state=42, scoring='accuracy', verbose=2)"
+    }
+   ]
+  },
+  {
+   "index": 69,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Best Hyperparameters Found:\n{'n_estimators': 100, 'min_samples_split': 2, 'min_samples_leaf': 4, 'max_depth': 15}\n"
+    }
+   ]
+  },
+  {
+   "index": 70,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Tuned Random Forest Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.59      0.55      0.57     47071\n         2.0       0.58      0.62      0.60     46547\n\n    accuracy                           0.58     93618\n   macro avg       0.58      0.58      0.58     93618\nweighted avg       0.58      0.58      0.58     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 71,
+   "cell_type": "markdown",
+   "source": "- Best params: `n_estimators=100, max_depth=15, min_samples_split=2, min_samples_leaf=4`. \n- Validation accuracy stays at 58% with identical precision/recall/F1 to the untuned forest.",
+   "outputs": []
+  },
+  {
+   "index": 72,
+   "cell_type": "markdown",
+   "source": "### XGBoost",
+   "outputs": []
+  },
+  {
+   "index": 73,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "XGBClassifier(base_score=None, booster=None, callbacks=None,\n              colsample_bylevel=None, colsample_bynode=None,\n              colsample_bytree=None, device=None, early_stopping_rounds=None,\n              enable_categorical=True, eval_metric=None, feature_types=None,\n              feature_weights=None, gamma=None, grow_policy=None,\n              importance_type=None, interaction_constraints=None,\n              learning_rate=0.05, max_bin=None, max_cat_threshold=None,\n              max_cat_to_onehot=None, max_delta_step=None, max_depth=10,\n              max_leaves=None, min_child_weight=None, missing=nan,\n              monotone_constraints=None, multi_strategy=None, n_estimators=300,\n              n_jobs=6, num_parallel_tree=None, ...)"
+    }
+   ]
+  },
+  {
+   "index": 74,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "XGBoost Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.62      0.56      0.59     47071\n         2.0       0.59      0.65      0.62     46547\n\n    accuracy                           0.61     93618\n   macro avg       0.61      0.61      0.61     93618\nweighted avg       0.61      0.61      0.61     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 75,
+   "cell_type": "markdown",
+   "source": "Validation accuracy climbs to 61% (`+3` points over Decision Tree and Random Forest), improving precision and recall across both classes (`F1 = 0.59` for Part One; `0.62` for Part Two).",
+   "outputs": []
+  },
+  {
+   "index": 76,
+   "cell_type": "markdown",
+   "source": "### Tune XGBoost",
+   "outputs": []
+  },
+  {
+   "index": 77,
+   "cell_type": "markdown",
+   "source": "Run 3-fold `RandomizedSearchCV` (`n_iter=10`) tuning `n_estimators`, `max_depth`, `learning_rate`, and `subsample`.",
+   "outputs": []
+  },
+  {
+   "index": 78,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Fitting 3 folds for each of 10 candidates, totalling 30 fits\n"
+    },
+    {
+     "type": "text",
+     "text": "RandomizedSearchCV(cv=3,\n                   estimator=XGBClassifier(base_score=None, booster=None,\n                                           callbacks=None,\n                                           colsample_bylevel=None,\n                                           colsample_bynode=None,\n                                           colsample_bytree=None, device=None,\n                                           early_stopping_rounds=None,\n                                           enable_categorical=True,\n                                           eval_metric=None, feature_types=None,\n                                           feature_weights=None, gamma=None,\n                                           grow_policy=None,\n                                           importance_type=None,\n                                           interaction_constraint...\n                                           max_delta_step=None, max_depth=None,\n                                           max_leaves=None,\n                                           min_child_weight=None, missing=nan,\n                                           monotone_constraints=None,\n                                           multi_strategy=None,\n                                           n_estimators=None, n_jobs=6,\n                                           num_parallel_tree=None, ...),\n                   n_jobs=6,\n                   param_distributions={'learning_rate': [0.01, 0.05, 0.1, 0.2],\n                                        'max_depth': [5, 10, 15],\n                                        'n_estimators': [100, 300, 500],\n                                        'subsample': [0.8, 1.0]},\n                   random_state=42, scoring='accuracy', verbose=2)"
+    }
+   ]
+  },
+  {
+   "index": 79,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Best XGBoost Parameters:\n{'subsample': 0.8, 'n_estimators': 500, 'max_depth': 10, 'learning_rate': 0.01}\n"
+    }
+   ]
+  },
+  {
+   "index": 80,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Tuned XGBoost Validation Performance:\n                precision    recall  f1-score   support\n\n1.0 (Part One)       0.62      0.55      0.58     47071\n2.0 (Part Two)       0.59      0.66      0.62     46547\n\n      accuracy                           0.61     93618\n     macro avg       0.61      0.61      0.60     93618\n  weighted avg       0.61      0.61      0.60     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 81,
+   "cell_type": "markdown",
+   "source": "- Best params: `n_estimators=500, max_depth=10, learning_rate=0.01, subsample=0.8`.\n- Validation accuracy holds at **61%** (Part One recall `0.55`, Part Two recall `0.66`).",
+   "outputs": []
+  },
+  {
+   "index": 82,
+   "cell_type": "markdown",
+   "source": "### Deep Learning (Neural Networks)\n",
+   "outputs": []
+  },
+  {
+   "index": 83,
+   "cell_type": "markdown",
+   "source": "Train a 3-layer neural network (`MLPClassifier(100, 50, 25)`, `max_iter=300`) on the standardized features as a non-tree comparison.",
+   "outputs": []
+  },
+  {
+   "index": 84,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "MLPClassifier(hidden_layer_sizes=(100, 50, 25), max_iter=300, random_state=42)"
+    }
+   ]
+  },
+  {
+   "index": 85,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Deep Learning Validation Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.52      0.62      0.56     47071\n         2.0       0.52      0.42      0.46     46547\n\n    accuracy                           0.52     93618\n   macro avg       0.52      0.52      0.51     93618\nweighted avg       0.52      0.52      0.51     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 86,
+   "cell_type": "markdown",
+   "source": "Validation accuracy drops back to 52% (matching KNN), with skewed recall (`0.62` on Part One vs. `0.42` on Part Two) => tree ensembles clearly outperform distance and neural baselines on these tabular features.",
+   "outputs": []
+  },
+  {
+   "index": 87,
+   "cell_type": "markdown",
+   "source": "### Final eval",
+   "outputs": []
+  },
+  {
+   "index": 88,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Final Tuned XGBoost Test Set Performance:\n              precision    recall  f1-score   support\n\n         1.0       0.62      0.56      0.59     47072\n         2.0       0.60      0.66      0.63     46546\n\n    accuracy                           0.61     93618\n   macro avg       0.61      0.61      0.61     93618\nweighted avg       0.61      0.61      0.61     93618\n\n"
+    }
+   ]
+  },
+  {
+   "index": 89,
+   "cell_type": "markdown",
+   "source": "Evaluated our best validation model (tuned XGBoost) on the unseen 93,618-row Test Set:\n- Test accuracy = 61% (Part One `F1 = 0.59`; Part Two `F1 = 0.63`) => matches validation performance cleanly => no overfitting.\n- Model summary: Majority Baseline (`50.3%`) < KNN (`52%`) & MLP (`52%`) < Decision Tree (`58%`) & Random Forest (`58%`) < Tuned XGBoost (`61%` val / `61%` test).\n\n=> Across our five tested models on these 11 spatial-temporal features, accuracy peaks at `61%`",
+   "outputs": []
+  },
+  {
+   "index": 90,
+   "cell_type": "markdown",
+   "source": "### Visualizations",
+   "outputs": []
+  },
+  {
+   "index": 91,
+   "cell_type": "markdown",
+   "source": "#### Geographic Overlap Map",
+   "outputs": []
+  },
+  {
+   "index": 92,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell92_0"
+    }
+   ]
+  },
+  {
+   "index": 93,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "severity_map"
+    }
+   ]
+  },
+  {
+   "index": 94,
+   "cell_type": "markdown",
+   "source": "Red and blue points stack directly on top of each other across virtually the entire Memphis area rather than forming separate zones => visually explains why geographic coordinates alone cannot cleanly separate Part One from Part Two.",
+   "outputs": []
+  },
+  {
+   "index": 95,
+   "cell_type": "markdown",
+   "source": "#### Crime Volume by Hour of Day",
+   "outputs": []
+  },
+  {
+   "index": 96,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "severity_by_hour"
+    }
+   ]
+  },
+  {
+   "index": 97,
+   "cell_type": "markdown",
+   "source": "- Both classes follow almost the exact same 24-hour cycle: lowest from 6\u20138 AM, rising through the afternoon, and peaking from 6\u20138 PM.\n- Only small hour-by-hour gaps exist, explaining why `hour` provides modest signal (`12.6%` importance) but cannot cleanly separate the two classes.",
+   "outputs": []
+  },
+  {
+   "index": 98,
+   "cell_type": "markdown",
+   "source": "#### Crime Volume by Day of Week",
+   "outputs": []
+  },
+  {
+   "index": 99,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "severity_by_day"
+    }
+   ]
+  },
+  {
+   "index": 100,
+   "cell_type": "markdown",
+   "source": "Red and blue bars sit nearly flat and almost equal across all seven days => confirms why weekday dummy variables had `<1%` importance in Random Forest.",
+   "outputs": []
+  },
+  {
+   "index": 101,
+   "cell_type": "markdown",
+   "source": "### Summary",
+   "outputs": []
+  },
+  {
+   "index": 102,
+   "cell_type": "markdown",
+   "source": "Using these 11 spatial-temporal features, Part One vs. Part Two classification peaks at 61% test accuracy (tuned XGBoost) because both classes heavily overlap across the same locations, hours, and days of the week.",
+   "outputs": []
+  },
+  {
+   "index": 103,
+   "cell_type": "markdown",
+   "source": "## Unsupervised Learning: Spatio-Temporal Clustering",
+   "outputs": []
+  },
+  {
+   "index": 104,
+   "cell_type": "markdown",
+   "source": "**Research Question 2:** Do property crimes form geographically distinct density clusters compared to personal crimes,\nand how do the boundaries of these hotspots shift between daytime and nighttime hours?",
+   "outputs": []
+  },
+  {
+   "index": 105,
+   "cell_type": "markdown",
+   "source": "### Setup, Data Cleaning & Spatio-Temporal Slicing",
+   "outputs": []
+  },
+  {
+   "index": 106,
+   "cell_type": "markdown",
+   "source": "#### Inspect NIBRS Offense Groups",
+   "outputs": []
+  },
+  {
+   "index": 107,
+   "cell_type": "markdown",
+   "source": "Check the category labels inside `nibrs_offense_group` before filtering into Property vs. Personal crime slices",
+   "outputs": []
+  },
+  {
+   "index": 108,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Top NIBRS Offense Groups\n"
+    },
+    {
+     "type": "table",
+     "name": "cell108_1"
+    }
+   ]
+  },
+  {
+   "index": 109,
+   "cell_type": "markdown",
+   "source": "See that the two dominant categories are `CRIMES AGAINST PROPERTY` and `CRIMES AGAINST PERSONS`. However, notice the data entry typo: **178** `CRIMES AGAINST PERSON` (which must be plural).",
+   "outputs": []
+  },
+  {
+   "index": 110,
+   "cell_type": "markdown",
+   "source": "#### Fix NIBRS Typo",
+   "outputs": []
+  },
+  {
+   "index": 111,
+   "cell_type": "markdown",
+   "source": "Merge the typo entries (`CRIMES AGAINST PERSON`) into `CRIMES AGAINST PERSONS`.",
+   "outputs": []
+  },
+  {
+   "index": 112,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell112_0"
+    }
+   ]
+  },
+  {
+   "index": 113,
+   "cell_type": "markdown",
+   "source": "#### Audit Coordinate Bounds for Invalid Geocodes",
+   "outputs": []
+  },
+  {
+   "index": 114,
+   "cell_type": "markdown",
+   "source": "Check the min and max GPS coordinates in `df_clean`\n\n| **Direction** | **Coordinate** | **Value** |\n| ------------- | -------------- | --------- |\n| **North**     | Max Latitude   | `35.264`  |\n| **South**     | Min Latitude   | `34.994`  |\n| **East**      | Max Longitude  | `-89.708` |\n| **West**      | Min Longitude  | `-90.310` |",
+   "outputs": []
+  },
+  {
+   "index": 115,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Coordinate Bounds (df_clean):\n"
+    },
+    {
+     "type": "table",
+     "name": "cell115_1"
+    }
+   ]
+  },
+  {
+   "index": 116,
+   "cell_type": "markdown",
+   "source": "Flag points falling outside a bounding box around Greater Memphis (`latitude < 34.5` or `longitude > -89.0`)",
+   "outputs": []
+  },
+  {
+   "index": 117,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell117_0"
+    },
+    {
+     "type": "text",
+     "text": "Out-of-bounds records: 11,940 (1.913%)\n"
+    }
+   ]
+  },
+  {
+   "index": 118,
+   "cell_type": "markdown",
+   "source": "Although previous part showed zero `NaN` values in latitude and longitude, `min latitude` is `0.000` and `max longitude` is `0.000`. \n\nThere are 11,940 records (1.913% of `df_clean`) are invalid/redacted `(0.0, 0.0)`",
+   "outputs": []
+  },
+  {
+   "index": 119,
+   "cell_type": "markdown",
+   "source": "#### Filter to Valid Greater Memphis Coordinates",
+   "outputs": []
+  },
+  {
+   "index": 120,
+   "cell_type": "markdown",
+   "source": "Remove invalid coordinates and create `df_spatial` so Part 1 supervised dataset remains untouched",
+   "outputs": []
+  },
+  {
+   "index": 121,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Rows: 612,178\n"
+    },
+    {
+     "type": "table",
+     "name": "cell121_1"
+    }
+   ]
+  },
+  {
+   "index": 122,
+   "cell_type": "markdown",
+   "source": "#### Project Coordinates into Local Memphis Kilometers",
+   "outputs": []
+  },
+  {
+   "index": 123,
+   "cell_type": "markdown",
+   "source": "Convert GPS degrees into local Euclidean kilometers (`x_km`, `y_km`) centered on Memphis.\n\nEarth's lines of longitude converge toward the poles. \nAt Memphis's latitude (~35.15\u00b0 N)\n* 1\u00b0 of latitude = 111.32 km\n* 1\u00b0 of longitude = $111.32 \\times \\cos(35.15^\\circ) \\approx 91.0\\text{ km}$. ",
+   "outputs": []
+  },
+  {
+   "index": 124,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell124_0"
+    }
+   ]
+  },
+  {
+   "index": 125,
+   "cell_type": "markdown",
+   "source": "#### Build Controlled Spatio-Temporal Slices",
+   "outputs": []
+  },
+  {
+   "index": 126,
+   "cell_type": "markdown",
+   "source": "Create\n- Four equal-sized (`n = 25,000`) spatio-temporal slices Daytime/Nighttime \u00d7 Property/Personal\n- `25,000`-row `whole_sample` for overall citywide comparison.\n\nEqualize at `25,000` instead of using all rows because:\n- Fair comparison. Property crimes $\\approx$ 2 x Personal crimes.\n- Computing Speed. `25,000` points per slice preserves detail and still keeps it fast.",
+   "outputs": []
+  },
+  {
+   "index": 127,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Daytime Property    : 25,000 rows\nNighttime Property  : 25,000 rows\nDaytime Personal    : 25,000 rows\nNighttime Personal  : 25,000 rows\n"
+    }
+   ]
+  },
+  {
+   "index": 128,
+   "cell_type": "markdown",
+   "source": "### Baseline Clustering (K-Means & Hierarchical Ward)",
+   "outputs": []
+  },
+  {
+   "index": 129,
+   "cell_type": "markdown",
+   "source": "#### Prepare Baseline Matrices (K-Means & Hierarchical)",
+   "outputs": []
+  },
+  {
+   "index": 130,
+   "cell_type": "markdown",
+   "source": "Extract the local kilometer matrix for fast K-Means clustering\n\nDownsample to 8000 (`X_hier_km`) for Agglomerative Hierarchical Clustering because Ward hierarchical clustering is $O(N^2)$",
+   "outputs": []
+  },
+  {
+   "index": 131,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "array([[ -2.29559117,   3.79169291],\n       [ -7.30375361,   2.90113291],\n       [ 10.45245867,  -8.34218709],\n       ...,\n       [  8.72236619,  -7.22898709],\n       [-14.04200853, -12.57234709],\n       [ -4.02568365,   3.79169291]], shape=(8000, 2))"
+    }
+   ]
+  },
+  {
+   "index": 132,
+   "cell_type": "markdown",
+   "source": "#### Test $K = 2\\text{ to }12$ for Baselines",
+   "outputs": []
+  },
+  {
+   "index": 133,
+   "cell_type": "markdown",
+   "source": "Evaluate K-Means (all 612k crimes) and Ward Hierarchical Clustering (8k sample) across $K = 2$ through $K = 12$\nand record Inertia and Silhouette Scores",
+   "outputs": []
+  },
+  {
+   "index": 134,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell134_0"
+    }
+   ]
+  },
+  {
+   "index": 135,
+   "cell_type": "markdown",
+   "source": "K-Means has highest Silhouette Score at $K = 6$ (`0.4308`), outperforming Hierarchical Ward at every single $K$. Hierarchical Ward peaks later at $K = 10$ (`0.4036`). Both models max are in the low `0.40`s => only moderate geometric separation across the city",
+   "outputs": []
+  },
+  {
+   "index": 136,
+   "cell_type": "markdown",
+   "source": "#### Plot Baseline Elbow Curve",
+   "outputs": []
+  },
+  {
+   "index": 137,
+   "cell_type": "markdown",
+   "source": "Plot K-Means inertia (in millions of $\\text{km}^2$) against $K$ to locate the \"elbow\" where adding more partitions yields diminishing returns.",
+   "outputs": []
+  },
+  {
+   "index": 138,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "elbow"
+    }
+   ]
+  },
+  {
+   "index": 139,
+   "cell_type": "markdown",
+   "source": "Inertia drops steeply from $K = 2$ (`37.71M`) through $K = 5$\u2013$6$ (`12.22M` to `9.82M`), then flattens the slope from $K = 7$ onward => aligns with the $K = 6$ peak in previous metrics table.",
+   "outputs": []
+  },
+  {
+   "index": 140,
+   "cell_type": "markdown",
+   "source": "#### Plot Baseline Silhouette Comparison",
+   "outputs": []
+  },
+  {
+   "index": 141,
+   "cell_type": "markdown",
+   "source": "Reshape `metrics_df` into long format and overlay both models' Silhouette Scores across $K = 2\\text{\u2013}12$.",
+   "outputs": []
+  },
+  {
+   "index": 142,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "baseline_silhouette"
+    }
+   ]
+  },
+  {
+   "index": 143,
+   "cell_type": "markdown",
+   "source": "K-Means consistently outperforms Hierarchical Ward across the entire range, peaking at $K = 6$ (`0.4308`)",
+   "outputs": []
+  },
+  {
+   "index": 144,
+   "cell_type": "markdown",
+   "source": "#### Fit Optimal Baseline Partitions",
+   "outputs": []
+  },
+  {
+   "index": 145,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Best K-Means K by Silhouette Score: K = 6\n"
+    }
+   ]
+  },
+  {
+   "index": 146,
+   "cell_type": "markdown",
+   "source": "#### Map Baseline K-Means ($K = 6$)",
+   "outputs": []
+  },
+  {
+   "index": 147,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "kmeans_map"
+    }
+   ]
+  },
+  {
+   "index": 148,
+   "cell_type": "markdown",
+   "source": "K-Means does not find crime hotspots, it simply slices Memphis into broad regions of the city",
+   "outputs": []
+  },
+  {
+   "index": 149,
+   "cell_type": "markdown",
+   "source": "#### Map Baseline Hierarchical Ward",
+   "outputs": []
+  },
+  {
+   "index": 150,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "hier_map"
+    }
+   ]
+  },
+  {
+   "index": 151,
+   "cell_type": "markdown",
+   "source": "Ward also produces broad regions with the exact same limitations",
+   "outputs": []
+  },
+  {
+   "index": 152,
+   "cell_type": "markdown",
+   "source": "### DBSCAN Hyperparameter Calibration",
+   "outputs": []
+  },
+  {
+   "index": 153,
+   "cell_type": "markdown",
+   "source": "#### Compute Haversine k-Distance ($k = 50$)",
+   "outputs": []
+  },
+  {
+   "index": 154,
+   "cell_type": "markdown",
+   "source": "Convert coordinates to radians and compute Haversine distance (meters) from every crime to its 50th nearest neighbor (`k = 50`) using a `ball_tree`. \n\n`min_samples = 50` out of 25,000 incidents => 0.2% of the slice",
+   "outputs": []
+  },
+  {
+   "index": 155,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Daytime Property     | 50th-NN (m) -> 25%: 287m | 50%: 454m | 75%: 637m | 90%: 845m\nNighttime Property   | 50th-NN (m) -> 25%: 295m | 50%: 454m | 75%: 619m | 90%: 845m\nDaytime Personal     | 50th-NN (m) -> 25%: 346m | 50%: 445m | 75%: 575m | 90%: 799m\nNighttime Personal   | 50th-NN (m) -> 25%: 346m | 50%: 431m | 75%: 564m | 90%: 777m\n"
+    }
+   ]
+  },
+  {
+   "index": 156,
+   "cell_type": "markdown",
+   "source": "- In the densest 25% of crimes, Property crimes are packed tighter than Personal crimes (`287m\u2013295m` vs. `346m` for both Personal slices).\n- By the 50th\u201390th percentiles, the pattern flips: Personal crimes become tighter (`431m\u2013445m` vs. `454m` at the median; `564m\u2013575m` vs. `619m\u2013637m` at the 75th percentile; and `777m\u2013799m` vs. `845m` at the 90th percentile).",
+   "outputs": []
+  },
+  {
+   "index": 157,
+   "cell_type": "markdown",
+   "source": "#### Plot Haversine k-Distance Curve",
+   "outputs": []
+  },
+  {
+   "index": 158,
+   "cell_type": "markdown",
+   "source": "Visualize the sorted 50th-nearest-neighbor curves across all four slices to inspect density structure and pick a candidate range for DBSCAN's search radius (`eps`)",
+   "outputs": []
+  },
+  {
+   "index": 159,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "kdist"
+    }
+   ]
+  },
+  {
+   "index": 160,
+   "cell_type": "markdown",
+   "source": "- All four curves climb in crisp horizontal steps because coordinates in this CSV are stored to 3 decimal places (`~111m \u00d7 91m` grid).\n- At `0m` (same ~100m grid point), Daytime Property stays flat up to `~1,000` sorted points \u2014 noticeably wider than the other three slices.\n- Crossover & operating window: All four lines cross `~380` and curve sharply upward past `~800m` (where sparse outer points begin) => Testing `eps = 200m\u2013400m` targets localized hotspots before citywide merging starts.",
+   "outputs": []
+  },
+  {
+   "index": 161,
+   "cell_type": "markdown",
+   "source": "#### Haversine DBSCAN Sensitivity Sweep (200m\u2013400m)",
+   "outputs": []
+  },
+  {
+   "index": 162,
+   "cell_type": "markdown",
+   "source": "Test five candidate radii (`200m, 250m, 300m, 350m, 400m`) with `min_samples = 50` across all four slices",
+   "outputs": []
+  },
+  {
+   "index": 163,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell163_0"
+    }
+   ]
+  },
+  {
+   "index": 164,
+   "cell_type": "markdown",
+   "source": "#### Plot Sensitivity Sweep",
+   "outputs": []
+  },
+  {
+   "index": 165,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "sweep_hotspots"
+    }
+   ]
+  },
+  {
+   "index": 166,
+   "cell_type": "markdown",
+   "source": "All 4 curves climb steeply from `200m` to `300m` and reach peak at `300m`",
+   "outputs": []
+  },
+  {
+   "index": 167,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "sweep_in_hotspots"
+    }
+   ]
+  },
+  {
+   "index": 168,
+   "cell_type": "markdown",
+   "source": "Hotspot coverage rises steadily from `~9%\u201318%` at `200m` to a balanced `~41%\u201345%` at `300m` and `~62%\u201368%` at `400m`. \n- Just like earlier k-distance curve, at tight radii (`200m\u2013300m`), Property crimes capture a higher share of incidents inside hotspots than Personal crimes, all four slices converge at `350m` (`~50%\u201352%`), and by `400m` Personal crimes overtake Property (`66.1%\u201368.0%` vs. `62.4%\u201363.1%`)",
+   "outputs": []
+  },
+  {
+   "index": 169,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "sweep_largest_share"
+    }
+   ]
+  },
+  {
+   "index": 170,
+   "cell_type": "markdown",
+   "source": "- On the left (`200m`), Nighttime Property spikes to `19.9%` because so few secondary zones meet the `min_samples = 50`\n- On the right (`350m \u2192 400m`), chaining breaks out sharply",
+   "outputs": []
+  },
+  {
+   "index": 171,
+   "cell_type": "markdown",
+   "source": "### Primary Density Clustering & Overview",
+   "outputs": []
+  },
+  {
+   "index": 172,
+   "cell_type": "markdown",
+   "source": "#### Fit & Benchmark Tuned DBSCAN (300m) vs. Adaptive HDBSCAN",
+   "outputs": []
+  },
+  {
+   "index": 173,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell173_0"
+    }
+   ]
+  },
+  {
+   "index": 174,
+   "cell_type": "markdown",
+   "source": "- Fixed-radius 300m Haversine DBSCAN finds 79\u201386 hotspots across all five slices (`40.9%\u201345.3%` coverage; largest cluster share `5.3%\u201310.7%`; Non-Noise Silhouette `0.5361\u20130.6531`).\n- Adaptive HDBSCAN captures more points inside hotspots (`48.7%\u201358.3%`) with similar Silhouette scores (`0.5495\u20130.6740`).",
+   "outputs": []
+  },
+  {
+   "index": 175,
+   "cell_type": "markdown",
+   "source": "#### Plot Density Benchmark Comparison",
+   "outputs": []
+  },
+  {
+   "index": 176,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "density_benchmark"
+    }
+   ]
+  },
+  {
+   "index": 177,
+   "cell_type": "markdown",
+   "source": "- Every density model clears the K-Means ceiling\n- Daytime Property is higher than every other slice\n- DBSCAN and HDBSCAN mostly tie accross every slice",
+   "outputs": []
+  },
+  {
+   "index": 178,
+   "cell_type": "markdown",
+   "source": "#### Prepare Data for the 2\u00d72 Hotspot Grid",
+   "outputs": []
+  },
+  {
+   "index": 179,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "Combined grid_df shape: (100000, 9)\n"
+    },
+    {
+     "type": "table",
+     "name": "cell179_1"
+    }
+   ]
+  },
+  {
+   "index": 180,
+   "cell_type": "markdown",
+   "source": "#### Plot 2\u00d72 Faceted Hotspot Overview",
+   "outputs": []
+  },
+  {
+   "index": 181,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "hotspot_grid"
+    }
+   ]
+  },
+  {
+   "index": 182,
+   "cell_type": "markdown",
+   "source": "- Isolated `-1` noise points appear as faint light-gray background, leaving low-density gaps unclustered while colored clusters mark the 80\u201386 hotspots per slice\n- Visible differences accross crime type and time of day\n    - For instance, at (`lon \u2248 -89.80`, `lat \u2248 35.14\u201335.20`), distinct colored clusters appear in both Daytime and Nighttime Property, zero clusters appear in Daytime Personal, and only one small cluster appears in Nighttime Personal\n    - Cluster shapes and colors shift between the Daytime (left) and Nighttime (right) panels in both rows",
+   "outputs": []
+  },
+  {
+   "index": 183,
+   "cell_type": "markdown",
+   "source": "### Quantitative Spatial Overlap Analysis",
+   "outputs": []
+  },
+  {
+   "index": 184,
+   "cell_type": "markdown",
+   "source": "#### Define Spatial Overlap Helper Functions",
+   "outputs": []
+  },
+  {
+   "index": 185,
+   "cell_type": "markdown",
+   "source": "Defined 3 reusable helper functions to quantify how much geographic hotspot area two crime slices share:\n- `get_hotspots`: Filters out isolated noise (`dbscan_cluster == -1`)\n- `get_grid_cells` (`CELL_SIZE_KM = 0.30`): Snaps every hotspot incident onto `300m \u00d7 300m` city grid cell\n- `compare_hotspot_footprints`:\n    - Computes each slice's total hotspot footprint area ($\\text{km}^2$)\n    - Computes Grid Jaccard Similarity (IoU)",
+   "outputs": []
+  },
+  {
+   "index": 186,
+   "cell_type": "code",
+   "source": "",
+   "outputs": []
+  },
+  {
+   "index": 187,
+   "cell_type": "markdown",
+   "source": "#### Compute Quantitative Footprint Overlap Table",
+   "outputs": []
+  },
+  {
+   "index": 188,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "table",
+     "name": "cell188_0"
+    }
+   ]
+  },
+  {
+   "index": 189,
+   "cell_type": "markdown",
+   "source": "- Low Property vs. Personal Overlap (`31.9%` Daytime; `36.7%` Nighttime)\n    - Daytime Property and Daytime Personal cover nearly identical total area, yet share only less than a third of their combined hotspot tiles\n    - In nighttime hours, overlap is slightly higher.\n- Higher Day-to-Night Overlap Within Each Crime Type (`59.5%` Property; `58.0%` Personal)\n    - Roughly 58%\u201360% of occupied hotspot tiles overlap, while 40.5%\u201342.0% qualify as a hotspot tile in only one time window. \n- Smaller Nighttime Footprint\n    - Total hotspot area is smaller in the Nighttime slice for both crime types, down `2.4%` for Property and `7.1%` for Personal, indicating that the same `25,000` sampled nighttime personal crimes concentrate into fewer total grid tiles.\n\n=> Crime type separates hotspot footprints more sharply (`31.9%\u201336.7%` IoU) than time of day (`58.0%\u201359.5%` IoU).",
+   "outputs": []
+  },
+  {
+   "index": 190,
+   "cell_type": "markdown",
+   "source": "### Real-World Hotspot Profiling",
+   "outputs": []
+  },
+  {
+   "index": 191,
+   "cell_type": "markdown",
+   "source": "#### Profile Top 5 Largest Hotspots Per Slice",
+   "outputs": []
+  },
+  {
+   "index": 192,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "text",
+     "text": "\n=== Top 5 Largest Hotspots: Daytime Property ===\n"
+    },
+    {
+     "type": "table",
+     "name": "cell192_1"
+    },
+    {
+     "type": "text",
+     "text": "\n=== Top 5 Largest Hotspots: Nighttime Property ===\n"
+    },
+    {
+     "type": "table",
+     "name": "cell192_3"
+    },
+    {
+     "type": "text",
+     "text": "\n=== Top 5 Largest Hotspots: Daytime Personal ===\n"
+    },
+    {
+     "type": "table",
+     "name": "cell192_5"
+    },
+    {
+     "type": "text",
+     "text": "\n=== Top 5 Largest Hotspots: Nighttime Personal ===\n"
+    },
+    {
+     "type": "table",
+     "name": "cell192_7"
+    }
+   ]
+  },
+  {
+   "index": 193,
+   "cell_type": "markdown",
+   "source": "- Property and Personal Crimes Happen on Different Streets for Different Reasons:\n    - Daytime Property Top 5 clusters are led by `SHOPLIFTING` (Union Ave `38104`, Germantown Pkwy `38133`, Summer Ave `38122`), `MOTOR VEHICLE THEFT` (Union Ave `38103`), and `THEFT FROM A MOTOR VEHICLE` (Poplar Ave `38117`). Three of the five sit in `APPLING FARMS` or `TILLMAN` precincts on the east side of Memphis.\n    - Daytime & Nighttime Personal Top 5 clusters are led by `SIMPLE ASSAULT` in 9 out of 10 cases (the only exception is Daytime #5, Red Oak Dr `38112`, led by `INTIMIDATION`), located across `AIRWAYS`, `NORTH MAIN`, `CRUMP`, `RAINES`, `TILLMAN`, and `RIDGEWAY`. None appear in `APPLING FARMS`.\n\n- Day-to-Night Concentration & Offense Shift in `38103` (`NORTH MAIN`):\n    - For Property, the largest `38103` (`UNION AVE`) cluster nearly doubles its share of the `25,000`-row sample from `628` daytime incidents (`MOTOR VEHICLE THEFT`) to `1,204` nighttime incidents (`DEST/DAM/VAND OF PROPERTY`).\n    - For Personal, `38103` (`NORTH MAIN`) shifts its top street from `POPLAR AVE` (`386` daytime incidents) to `BEALE ST` (`517` nighttime incidents, both `SIMPLE ASSAULT`).\n\n- A Shared Nighttime Top-5 Location in `38115` (`RIDGEWAY`): \n    - Neither `38115` cluster appears in the daytime Top 5, but at night `38115` (`RIDGEWAY`) ranks #3 in both slices at nearly identical coordinates,`KNIGHT ARNOLD RD` (`35.062, -89.854`, `396` `DEST/DAM/VAND OF PROPERTY`) and `RIDGEWAY RD` (`35.060, -89.855`, `497` `SIMPLE ASSAULT`) => consistent with the slight nighttime IoU increase (`31.9% \u2192 36.7%`).\n\n- Top-5 Turnover: \n    - `GERMANTOWN PKWY` (`38133`) and `SUMMER AVE` (`38122`) drop out of the Top 5 Property list at night\n    - `POPLAR AVE` (`38117` and `38119`, `THEFT FROM A MOTOR VEHICLE`) remains in the Top 5",
+   "outputs": []
+  },
+  {
+   "index": 194,
+   "cell_type": "markdown",
+   "source": "### Appendix (Extra \u2014 Interactive Street-Level Comparison Maps)",
+   "outputs": []
+  },
+  {
+   "index": 195,
+   "cell_type": "markdown",
+   "source": "#### Interactive Street-Level Comparison Maps (Grid-Based)",
+   "outputs": []
+  },
+  {
+   "index": 196,
+   "cell_type": "code",
+   "source": "",
+   "outputs": []
+  },
+  {
+   "index": 197,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "comparison_map_1"
+    }
+   ]
+  },
+  {
+   "index": 198,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "comparison_map_2"
+    }
+   ]
+  },
+  {
+   "index": 199,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "comparison_map_3"
+    }
+   ]
+  },
+  {
+   "index": 200,
+   "cell_type": "code",
+   "source": "",
+   "outputs": [
+    {
+     "type": "figure",
+     "name": "comparison_map_4"
+    }
+   ]
+  }
+ ],
+ "values": {
+  "best_k": 6,
+  "k": 50
+ }
+}
